@@ -441,10 +441,21 @@ export default function DestinyMatrixView({ matrix, day, month, year }: Props) {
   ], [matrix])
 
   return (
-    <div className="min-h-screen p-5 max-w-5xl mx-auto" dir="rtl" lang="he">
+    <div className="print-page" dir="rtl" lang="he"
+      style={{ minHeight: '100vh', padding: '20px', maxWidth: 900, margin: '0 auto', boxSizing: 'border-box' }}>
+
+      {/* Print button — screen only */}
+      <button className="screen-only" onClick={() => window.print()} style={{
+        position: 'fixed', top: 18, right: 24, zIndex: 100,
+        fontSize: 11, fontWeight: 600, cursor: 'pointer',
+        color: 'rgba(255,251,243,0.94)',
+        background: '#4850a0', border: 'none',
+        borderRadius: 8, padding: '6px 14px',
+        boxShadow: '0 2px 14px rgba(72,80,160,0.40)',
+      }}>הדפסה / PDF</button>
 
       {/* Header */}
-      <header style={{ marginBottom: 20 }}>
+      <header className="report-header" style={{ marginBottom: 16, textAlign: 'center' }}>
         <h2 style={{ fontSize: 18, fontWeight: 900, color: TEXT1,
                      letterSpacing: '-0.02em' }}>
           מטריקס הגורל
@@ -455,10 +466,10 @@ export default function DestinyMatrixView({ matrix, day, month, year }: Props) {
       </header>
 
       {/* Diamond */}
-      <div style={{
-        borderRadius: 20, padding: '20px 12px',
+      <div className="matrix-diamond" style={{
+        borderRadius: 20, padding: '16px 12px',
         background: CARD, border: `1px solid ${CARD_B}`, boxShadow: CARD_S,
-        marginBottom: 16,
+        marginBottom: 14,
       }}>
         <DiamondSVG m={matrix} />
       </div>

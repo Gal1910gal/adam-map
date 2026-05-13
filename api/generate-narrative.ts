@@ -41,7 +41,10 @@ Use phrases like:
 "המפה מצביעה על..."
 "הכיוון המתאים הוא..."
 
-Return only the Hebrew narrative.`
+Return only the Hebrew narrative.
+
+Critical rule: Do NOT mention raw accumulation numbers (like 1085, 443, 642, 1006 or any 3-4 digit gematria sums).
+Only reference the reduced frequencies: 14/5, 11/2, 3, 4, 8 etc.`
 
 // ─── Handler ──────────────────────────────────────────────────────────────────
 export default async function handler(

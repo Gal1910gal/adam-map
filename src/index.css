@@ -121,7 +121,13 @@ body::before {
      PAGE 1 — Visual map (compressed to fit 297mm)
      ───────────────────────────────────────────────────────────────── */
 
-  .report-content { padding: 0 18px 0 !important; overflow: hidden !important; max-width: 100% !important; }
+  .report-content { padding: 0 4px 0 !important; overflow: hidden !important; max-width: 100% !important; }
+
+  /* 3-column grid: compress to fit A4 (194mm ≈ 734px) */
+  .map-grid {
+    grid-template-columns: 145px 1fr 145px !important;
+    gap: 8px !important;
+  }
 
   .report-header       { padding: 10px 0 4px !important; }
   .report-header h1    { font-size: 20px !important; line-height: 1 !important; margin-bottom: 2px !important; }
@@ -146,6 +152,10 @@ body::before {
 
   .peaks-svg     { height: 62px !important; }
   .report-footer { margin-top: 3px !important; }
+
+  /* Destiny Matrix diamond: scale to fit A4 */
+  .matrix-diamond { padding: 6px !important; margin-bottom: 8px !important; }
+  .matrix-diamond svg { width: 380px !important; height: 380px !important; margin: 0 auto !important; display: block !important; }
 
   /* ─────────────────────────────────────────────────────────────────
      PAGE 2 — Narrative analysis (full A4, premium editorial)

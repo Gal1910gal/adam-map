@@ -183,11 +183,11 @@ function buildNarrativePayload(entry: Entry, patterns: PatternScore[], chakraS: 
     fullName:  name,
     birthDate: { day: profile.date.day, month: profile.date.month, year: profile.date.year },
     gematria: {
-      fullName:   { raw: profile.name.fullName,   reduced: profile.name.fullNameReduced   },
-      firstName:  { raw: profile.name.firstName,  reduced: profile.name.firstNameReduced  },
-      lastName:   { raw: profile.name.lastName,   reduced: profile.name.lastNameReduced   },
-      vowels:     { raw: profile.name.vowels,     reduced: profile.name.vowelsReduced     },
-      consonants: { raw: profile.name.consonants, reduced: profile.name.consonantsReduced },
+      fullName:   profile.name.fullNameReduced,
+      firstName:  profile.name.firstNameReduced,
+      lastName:   profile.name.lastNameReduced,
+      vowels:     profile.name.vowelsReduced,
+      consonants: profile.name.consonantsReduced,
     },
     dateComponents: {
       dayReduced:   profile.date.dayReduced,

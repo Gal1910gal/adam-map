@@ -621,7 +621,7 @@ export default function Dashboard({ name, profile, onReset, narrative }: Props) 
         </div>
 
         {/* ── 3-column main layout ── */}
-        <div style={{ display:'grid', gridTemplateColumns:'200px 1fr 200px', gap:14, alignItems:'start' }}>
+        <div className="map-grid" style={{ display:'grid', gridTemplateColumns:'200px 1fr 200px', gap:14, alignItems:'start' }}>
 
           {/* Left column */}
           <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
