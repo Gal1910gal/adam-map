@@ -68,7 +68,7 @@ body::before {
 
   /* Body: auto height — grows to fit 1 or 2 pages */
   html, body {
-    width: 210mm !important;
+    width: 194mm !important;   /* usable A4: 210mm − 2×8mm margins */
     height: auto !important;
     overflow: visible !important;
     margin: 0 !important;
@@ -84,10 +84,10 @@ body::before {
   body * { visibility: hidden !important; }
   .print-page, .print-page * { visibility: visible !important; }
 
-  /* Both pages: exact A4, clips own overflow */
+  /* Both pages: exact A4 usable area, clips own overflow */
   .print-page {
     position: relative !important;
-    width: 100% !important;
+    width: 194mm !important;
     height: 297mm !important;
     max-height: 297mm !important;
     overflow: hidden !important;
@@ -123,10 +123,10 @@ body::before {
 
   .report-content { padding: 0 4px 0 !important; overflow: hidden !important; max-width: 100% !important; }
 
-  /* 3-column grid: compress to fit A4 (194mm ≈ 734px) */
+  /* 3-column grid: fit inside 194mm = 734px */
   .map-grid {
-    grid-template-columns: 145px 1fr 145px !important;
-    gap: 8px !important;
+    grid-template-columns: 128px 1fr 128px !important;
+    gap: 6px !important;
   }
 
   .report-header       { padding: 10px 0 4px !important; }
