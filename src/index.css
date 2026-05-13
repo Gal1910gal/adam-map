@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Warm background stops */
+  --bg-from:  #f6f0e4;
+  --bg-mid:   #eee6d6;
+  --bg-to:    #f0e8d8;
+
+  /* Text scale */
+  --text-1: #2a1f12;   /* headings */
+  --text-2: #5c4a32;   /* body */
+  --text-3: #8c7a62;   /* secondary */
+  --text-4: #b0a090;   /* muted */
+
+  /* Card surface */
+  --card-bg:      rgba(255, 251, 243, 0.82);
+  --card-border:  rgba(185, 158, 118, 0.22);
+  --card-shadow:  0 2px 24px rgba(130, 95, 50, 0.09), 0 1px 4px rgba(130, 95, 50, 0.06);
+
+  /* Warm line */
+  --line-warm:    rgba(165, 130, 80, 0.18);
+}
+
+body {
+  font-family: 'Segoe UI', 'Heebo', 'Arial Hebrew', Arial, sans-serif;
+  background: linear-gradient(150deg, var(--bg-from) 0%, var(--bg-mid) 55%, var(--bg-to) 100%);
+  background-attachment: fixed;
+  color: var(--text-1);
+  direction: rtl;
+  min-height: 100vh;
+}
+
+#root { width: 100%; }
+
+input:focus { outline: none; }
+
+/* Warm card base */
+.wcard {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(8px);
+}
+
+/* Subtle warm grain overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.6;
+}
+
+#root { position: relative; z-index: 1; }
+
+/* ── Narrative page: hidden on screen — shown in print only ─────────────── */
+.page-narrative { display: none; }
+
+/* ── Print styles ───────────────────────────────────────────────────── */
+@media print {
+  /* Each page has a comfortable margin */
+  @page { size: A4 portrait; margin: 8mm; }
+
+  /* Body: auto height — grows to fit 1 or 2 pages */
+  html, body {
+    width: 210mm !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #f6f0e4 !important;
+    direction: rtl;
+    unicode-bidi: plaintext;
+  }
+
+  body::before { display: none !important; }
+
+  /* Hide everything — both .print-page divs revealed below */
+  body * { visibility: hidden !important; }
+  .print-page, .print-page * { visibility: visible !important; }
+
+  /* Both pages: exact A4, clips own overflow */
+  .print-page {
+    position: relative !important;
+    width: 100% !important;
+    height: 297mm !important;
+    max-height: 297mm !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    min-height: 0 !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Page break ONLY when narrative page follows page 1 */
+  .page-map.has-next-page {
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  /* Narrative page: restore from display:none */
+  .page-narrative { display: block !important; }
+
+  /* Hide screen-only UI */
+  .screen-only, .no-print, nav, button, .tabs { display: none !important; }
+
+  /* Color preservation */
+  *, *::before, *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  svg { overflow: visible !important; }
+
+  /* ─────────────────────────────────────────────────────────────────
+     PAGE 1 — Visual map (compressed to fit 297mm)
+     ───────────────────────────────────────────────────────────────── */
+
+  .report-content { padding: 0 18px 0 !important; overflow: hidden !important; max-width: 100% !important; }
+
+  .report-header       { padding: 10px 0 4px !important; }
+  .report-header h1    { font-size: 20px !important; line-height: 1 !important; margin-bottom: 2px !important; }
+  .report-header p     { font-size: 8px !important; margin-top: 4px !important; }
+  .report-header > div { margin-top: 6px !important; }
+
+  .mandala-wrap     { margin: 0 !important; }
+  .mandala-wrap svg { width: 220px !important; height: 220px !important; display: block !important; margin: 0 auto !important; }
+
+  .print-divider   { margin: 3px 0 !important; }
+  .section-title-p { font-size: 7px !important; margin-bottom: 4px !important; }
+
+  .geo-col-title                 { font-size: 7px !important; margin-bottom: 4px !important; }
+  .geo-row                       { padding: 1px 0 !important; }
+  .geo-row > div > p:first-child { font-size: 10px !important; line-height: 1 !important; }
+  .geo-row > div > p:last-child  { font-size: 7.5px !important; margin-top: 1px !important; }
+  .geo-row > span                { font-size: 14px !important; }
+
+  .year-card       { padding: 5px 6px 4px !important; border-radius: 10px !important; }
+  .year-orb        { width: 36px !important; height: 36px !important; margin-bottom: 4px !important; }
+  .year-orb > span { font-size: 15px !important; }
+
+  .peaks-svg     { height: 62px !important; }
+  .report-footer { margin-top: 3px !important; }
+
+  /* ─────────────────────────────────────────────────────────────────
+     PAGE 2 — Narrative analysis (full A4, premium editorial)
+     No compression. Full typography. Full narrative text.
+     ───────────────────────────────────────────────────────────────── */
+
+  .narrative-print-content {
+    padding: 14mm 16mm 10mm !important;
+    box-sizing: border-box !important;
+    direction: rtl !important;
+    unicode-bidi: plaintext !important;
+    overflow: hidden !important;
+    height: 100% !important;
+  }
+
+  .narrative-print-name {
+    font-size: 11px !important;
+    color: #b0a090 !important;
+    text-align: center !important;
+    letter-spacing: 0.18em !important;
+    text-transform: uppercase !important;
+    margin-bottom: 6px !important;
+  }
+
+  .narrative-print-title {
+    font-size: 24px !important;
+    font-weight: 900 !important;
+    color: #2a1f12 !important;
+    text-align: center !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.1 !important;
+    margin-bottom: 4px !important;
+  }
+
+  .narrative-print-sep {
+    height: 1px !important;
+    width: 80% !important;
+    margin: 12px auto 18px !important;
+    background: linear-gradient(to right, transparent, rgba(165,130,80,0.40), transparent) !important;
+  }
+
+  .narrative-print-para {
+    font-size: 13px !important;
+    line-height: 1.85 !important;
+    color: #5c4a32 !important;
+    text-align: right !important;
+    direction: rtl !important;
+    unicode-bidi: plaintext !important;
+    margin-bottom: 13px !important;
+  }
+}
+
+/* ── Mandala animations ─────────────────────────────────────────────── */
+@keyframes coreBreathe { 0%,100%{opacity:.70} 50%{opacity:1.00} }
+@keyframes lineDash    { from{stroke-dashoffset:0} to{stroke-dashoffset:-52} }
+@keyframes orbitPulse  { 0%,100%{opacity:.55} 50%{opacity:.95} }
+@keyframes atmGlow     { 0%,100%{opacity:.45} 50%{opacity:.90} }
+@keyframes spin        { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
