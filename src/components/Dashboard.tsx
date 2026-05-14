@@ -107,7 +107,11 @@ function Card({ children, accent, style }:
 }
 
 function EnergyDots({ strength, color }: { strength: number; color: string }) {
-  const filled = Math.round(strength * 5)
+  const filled = strength >= 0.80 ? 5
+               : strength >= 0.65 ? 4
+               : strength >= 0.45 ? 3
+               : strength >= 0.28 ? 2
+               : 1
   return (
     <div style={{ display:'flex', gap:3, marginTop:4 }}>
       {Array.from({length:5}, (_,i) => (
@@ -159,6 +163,11 @@ function MandalNetwork({ profile, em }: {
           <stop offset="0%" stopColor="#fef9f2"/><stop offset="100%" stopColor="#e8d6be"/>
         </radialGradient>
       </defs>
+
+      {/* Outer decorative geometric ring */}
+      <circle cx={CX} cy={CY} r={228} fill="none" stroke={col} strokeOpacity={0.04} strokeWidth={1}/>
+      <circle cx={CX} cy={CY} r={215} fill="none" stroke={col} strokeOpacity={0.07} strokeWidth={0.7} strokeDasharray="3 11"/>
+      <circle cx={CX} cy={CY} r={205} fill="none" stroke={col} strokeOpacity={0.05} strokeWidth={0.5}/>
 
       {/* Decorative rings */}
       {[185, 150, 105, 65].map(r => (
@@ -273,11 +282,11 @@ function GematriaCard({ profile, name }: { profile: NumerologyProfile; name: str
   const parts = name.trim().split(/\s+/)
   const fn = parts[0] ?? '', ln = parts.slice(1).join(' ')
   const rows = [
-    { label:'זהות כוללת',      sub: name,  display: profile.name.fullNameReduced,   n: extractFinal(profile.name.fullNameReduced)   },
-    { label:'עצמי פנימי',      sub: fn,    display: profile.name.firstNameReduced,  n: extractFinal(profile.name.firstNameReduced)  },
-    { label:'שורשים והשפעה',   sub: ln,    display: profile.name.lastNameReduced,   n: extractFinal(profile.name.lastNameReduced)   },
-    { label:'רוח ונשמה',       sub: '',    display: profile.name.vowelsReduced,     n: extractFinal(profile.name.vowelsReduced)     },
-    { label:'כוח פנימי',       sub: '',    display: profile.name.consonantsReduced, n: extractFinal(profile.name.consonantsReduced) },
+    { label:'זהות כוללת',      type:'שם מלא',     sub: name, display: profile.name.fullNameReduced,   n: extractFinal(profile.name.fullNameReduced)   },
+    { label:'עצמי פנימי',      type:'שם פרטי',    sub: fn,   display: profile.name.firstNameReduced,  n: extractFinal(profile.name.firstNameReduced)  },
+    { label:'שורשים והשפעה',   type:'שם משפחה',   sub: ln,   display: profile.name.lastNameReduced,   n: extractFinal(profile.name.lastNameReduced)   },
+    { label:'רוח ונשמה',       type:'אהו"י',       sub: '',   display: profile.name.vowelsReduced,     n: extractFinal(profile.name.vowelsReduced)     },
+    { label:'כוח פנימי',       type:'עיצורים',    sub: '',   display: profile.name.consonantsReduced, n: extractFinal(profile.name.consonantsReduced) },
   ]
   return (
     <Card>
@@ -289,7 +298,7 @@ function GematriaCard({ profile, name }: { profile: NumerologyProfile; name: str
             alignItems:'center', padding:'5px 0', borderBottom:'1px solid rgba(165,130,80,0.08)' }}>
             <div>
               <p style={{ fontSize:11, fontWeight:600, color:T3, lineHeight:1 }}>{r.label}</p>
-              {r.sub && <p style={{ fontSize:8.5, color:T4, marginTop:1 }}>{r.sub}</p>}
+              <p style={{ fontSize:8, color:T4, marginTop:1, opacity:0.75 }}>{r.type}</p>
             </div>
             <div style={{ textAlign:'left', minWidth:52 }}>
               <span style={{ fontSize:18, fontWeight:900, color:c, display:'block', lineHeight:1 }}>
@@ -310,11 +319,21 @@ function GematriaCard({ profile, name }: { profile: NumerologyProfile; name: str
 function PersonalYearCard({ profile }: { profile: NumerologyProfile }) {
   const before = profile.personalYear.before
   const after  = profile.personalYear.after
+  const today  = new Date()
+  const thisYear = today.getFullYear()
+  const bdThisYear = new Date(thisYear, profile.date.month - 1, profile.date.day)
+  const transitionYear = today < bdThisYear ? thisYear : thisYear + 1
+  const d = String(profile.date.day).padStart(2, '0')
+  const m = String(profile.date.month).padStart(2, '0')
+  const bdStr = `${d}/${m}/${transitionYear}`
   return (
     <Card>
-      <SectionLabel>האיזון שהחיים מבקשים</SectionLabel>
+      <SectionLabel>שנה אישית</SectionLabel>
       <div style={{ display:'flex', gap:10 }}>
-        {([{ n:before, lbl:'לפני יום הולדת' }, { n:after, lbl:'אחרי יום הולדת' }]).map(({n,lbl}) => {
+        {([
+          { n: before, lbl: `עד ${bdStr}` },
+          { n: after,  lbl: `מ-${bdStr}` },
+        ]).map(({n, lbl}) => {
           const c = pal(n).ink
           return (
             <div key={lbl} style={{ flex:1, textAlign:'center', padding:'8px 6px',
@@ -327,7 +346,7 @@ function PersonalYearCard({ profile }: { profile: NumerologyProfile }) {
               <p style={{ fontSize:11,fontWeight:700,color:c,marginBottom:2 }}>
                 {meaning(n).keywords[0]}
               </p>
-              <p style={{ fontSize:8.5,color:T4 }}>{lbl}</p>
+              <p style={{ fontSize:8.5,color:T4,lineHeight:1.2 }}>{lbl}</p>
             </div>
           )
         })}
@@ -556,6 +575,231 @@ function EnergyConnections({ profile, patterns }: { profile: NumerologyProfile; 
   )
 }
 
+// ─── Extended analysis content maps ──────────────────────────────────────────
+const CORE_STRENGTHS: Record<number, string[]> = {
+  1:  ['יוזמה ויצירתיות', 'הובלה אותנטית', 'עצמאות מחשבתית', 'אומץ לב'],
+  2:  ['אמפתיה עמוקה', 'שיתוף פעולה', 'הקשבה והכלה', 'גישור'],
+  3:  ['ביטוי עצמי חי', 'יצירתיות', 'חיוביות מדבקת', 'תקשורת'],
+  4:  ['אמינות ועקביות', 'כושר ארגון', 'חוסן ויציבות', 'בנייה לטווח ארוך'],
+  5:  ['הסתגלות מהירה', 'רוחב אופקים', 'חשיבה גמישה', 'יכולת שינוי'],
+  6:  ['טיפוח ואכפתיות', 'נדיבות', 'ריפוי טבעי', 'יכולת לאחריות'],
+  7:  ['עומק אנליטי', 'אינטואיציה', 'חקר ומחקר', 'חיבור פנימי'],
+  8:  ['כוח ביצועי', 'אסטרטגיה', 'מנהיגות מעשית', 'ריאליזם'],
+  9:  ['חכמה רגשית', 'נדיבות', 'ראייה כוללת', 'השפעה ושחרור'],
+  11: ['השראה ורגישות', 'חזון', 'הנחיה אינטואיטיבית', 'חיבור לרמות עמוקות'],
+  22: ['חשיבה מערכתית', 'ביצוע חזון', 'בנייה ומבנה', 'שילוב רוח ומציאות'],
+  33: ['חמלה עמוקה', 'ריפוי', 'נתינה מהלב', 'חוכמת רגש'],
+}
+
+const SOUL_EMOTIONAL: Record<number, { title: string; insight: string; shadow: string }> = {
+  1:  { title:'עצמאות רגשית', insight:'הנפש שלך מבקשת ביטוי אישי חופשי. ביכולת לפעול מתוך עצמך — ולא מציפיות חיצוניות — תמצא שקט פנימי אמיתי.', shadow:'נחרדות כשאוטונומיה מאוימת — שווה להכיר בדפוס.' },
+  2:  { title:'עדינות ועומק', insight:'הנפש שלך רגישה ומכילה. מגע אמיתי עם אחרים ממלא אותך כשהוא נעשה מרצון ולא מחובה.', shadow:'נטייה לוותר על עצמך לטובת הזולת — שמור על גבולות.' },
+  3:  { title:'שמחה ויצירה', insight:'הנפש שלך זקוקה לביטוי ולשמחה. כשאתה יוצר ומביע — כל האנרגיה שלך מתאזנת.', shadow:'דיכוי הצד הקליל עלול ליצור עצב עמוק.' },
+  4:  { title:'יציבות ובטחון', insight:'הנפש שלך מחפשת אדמה מוצקה. בנייה מתוך סדר ואמינות משרתת אותך יותר מכל.', shadow:'קושי עם אי-ודאות — תרגול קבלה יכול לסייע.' },
+  5:  { title:'חופש ותנועה', insight:'הנפש שלך שואפת לחופש ולחדשות. שינוי הוא תנאי לצמיחה שלך, לא איום.', shadow:'ריצה מהתחייבויות עלולה לעצור התפתחות.' },
+  6:  { title:'אהבה ואחריות', insight:'הנפש שלך ניזונה מחיבור ואהבה. הנתינה שלך עמוקה — ולעיתים גדולה מהקבלה.', shadow:'לְמַד לקבל בשמחה כמו שאתה נותן.' },
+  7:  { title:'עומק ובדידות', insight:'הנפש שלך מחפשת שקט ועומק. בדידות מרגישה לפעמים כמחסה בטוח — וזה לגיטימי.', shadow:'נטייה להתנתקות כשדברים מאיימים.' },
+  8:  { title:'כוח ושליטה', insight:'הנפש שלך מבקשת יציבות ושליטה. ויתור מודע על שליטה — זה האתגר הגדול שלך.', shadow:'צורך בשליטה עלול לפגוע בקשרים.' },
+  9:  { title:'שחרור ונדיבות', insight:'הנפש שלך רוצה לתת ולשחרר. יש עושר פנימי גדול שלא תמיד מוצא ביטוי.', shadow:'קושי עם פרידות ועם שחרור ישן.' },
+  11: { title:'רגישות ואור', insight:'הנפש שלך קולטת מה שאחרים לא רואים. גבולות ברורים הם הגנה חיונית על המתנה הזו.', shadow:'הצפה רגשית כשגבולות אינם ברורים.' },
+  22: { title:'עומק ואחריות', insight:'הנפש שלך נושאת אחריות גדולה. מימוש הפוטנציאל האמיתי שלך מחייב שיתוף עם אחרים.', shadow:'כובד האחריות עלול ליצור לחץ מוגבר.' },
+  33: { title:'חמלה ועמקות', insight:'הנפש שלך ספוגה בחמלה. גבולות רגשיים הם לא חולשה — הם הגנה על המתנה שלך לעולם.', shadow:'קושי לדחות בקשות שפוגעות בך עצמך.' },
+}
+
+const ENV_MATCH: Record<number, { title: string; envs: string[]; avoid: string }> = {
+  1:  { title:'סביבה של עצמאות ויוזמה', envs:['תפקידי הובלה', 'עצמאות מקצועית', 'אתגרים חדשניים'], avoid:'כפיפות מוגזמת וחוסר מרחב אישי' },
+  2:  { title:'סביבה של שיתוף ויחסים', envs:['עבודת צוות', 'סביבה תומכת ואמינה', 'יחסים ארוכי טווח'], avoid:'תחרותיות ועולם לא שיתופי' },
+  3:  { title:'סביבה של ביטוי ויצירה', envs:['תחומי תקשורת ואמנות', 'גמישות ושינוי', 'קהל שמעריך ביטוי'], avoid:'שגרה קשיחה וסביבה מדוכאת' },
+  4:  { title:'סביבה של מבנה ויציבות', envs:['ארגון ושיטתיות', 'יעדים ברורים', 'תוכנית ומשמעת'], avoid:'אי-ודאות ושינויים תכופים ללא מבנה' },
+  5:  { title:'סביבה של גמישות ותנועה', envs:['גיוון ותנועה', 'חדשנות', 'עצמאות ומשימות שונות'], avoid:'שגרה קשיחה וסביבה חונקת' },
+  6:  { title:'סביבה של טיפוח ומשמעות', envs:['עבודה עם אנשים', 'סביבה טיפוחית', 'אחריות ומשמעות'], avoid:'סביבה קרה ומנוכרת' },
+  7:  { title:'סביבה של עומק ושקט', envs:['עצמאות וחקר', 'שקט ופנאי לחשיבה', 'זמן לעיבוד פנימי'], avoid:'רעש, שטחיות, לחץ חברתי' },
+  8:  { title:'סביבה של כוח ותוצאות', envs:['מדידה ותוצאות', 'אחריות ניהולית', 'אתגרים ועצמאות'], avoid:'חוסר הוקרה לתוצאות ועמימות' },
+  9:  { title:'סביבה של השפעה ומשמעות', envs:['פעילות הומניטרית', 'לימוד ושיתוף ידע', 'השפעה מעבר לפרט'], avoid:'עבודה שטחית ללא משמעות' },
+  11: { title:'סביבה של חזון והשראה', envs:['הנחיה וייעוץ', 'עבודה יצירתית', 'חזון ומשמעות'], avoid:'סביבה צינית ושטחית בלבד' },
+  22: { title:'סביבה של בנייה ומבנה', envs:['פרויקטים גדולים', 'עבודה מתודית לטווח ארוך', 'יצירת מערכות'], avoid:'עבודה ספונטנית חסרת מבנה' },
+  33: { title:'סביבה של ריפוי ונתינה', envs:['שירות ועזרה', 'ריפוי וסיוע', 'עבודה מהלב'], avoid:'תחרותיות ועוינות' },
+}
+
+const YEAR_AHEAD: Record<number, { theme: string; actions: string[] }> = {
+  1:  { theme:'שנת יוזמה ופתיחה', actions:['פתחו מסלולים חדשים ביושר', 'הציבו יעדים אישיים ספציפיים', 'השקיעו בעצמאות וצמיחה אישית'] },
+  2:  { theme:'שנת שיתוף ויחסים', actions:['פנו לשיתופי פעולה חדשים', 'עמיקו קשרים קיימים', 'פנו זמן לאיזון פנים-חוץ'] },
+  3:  { theme:'שנת ביטוי ויצירה', actions:['בטאו את עצמכם בחופשיות', 'אמצו הזדמנויות תקשורת', 'הביאו שמחה לחיי היום-יום'] },
+  4:  { theme:'שנת יסודות ובנייה', actions:['הניחו תשתיות לטווח ארוך', 'ארגנו ויצרו מבנה ברור', 'השקיעו ביציבות ובסדר'] },
+  5:  { theme:'שנת חירות ושינוי', actions:['קבלו שינויים בפתיחות', 'נסו חוויות ומסלולים חדשים', 'שחררו מה שכבר לא משרת'] },
+  6:  { theme:'שנת אחריות ואהבה', actions:['השקיעו ביחסים קרובים', 'פנו לקהילה ולמשפחה', 'ריפוי פצעים ישנים'] },
+  7:  { theme:'שנת עומק ורוחניות', actions:['עמיקו ידע ולמידה', 'פנו זמן לשקט ולהתבוננות', 'אמינו לאינטואיציה שלכם'] },
+  8:  { theme:'שנת כוח ומימוש', actions:['קחו אחריות על המציאות שלכם', 'קדמו יעדים מקצועיים', 'עמדו מאחורי ההחלטות'] },
+  9:  { theme:'שנת סיום ושחרור', actions:['סגרו מעגלים ישנים', 'תנו לאחרים ממה שיש לכם', 'שחררו תפיסות שמעכבות'] },
+  11: { theme:'שנת השראה ורוח', actions:['הובילו מתוך חזון', 'שמרו על הרגישות שלכם', 'שתפו תובנות ואינטואיציות'] },
+  22: { theme:'שנת מימוש גדול', actions:['קחו על עצמכם פרויקטים משמעותיים', 'שלבו חזון עם פעולה מדודה', 'בנו מבנים שיחזיקו לאורך זמן'] },
+  33: { theme:'שנת ריפוי ונתינה', actions:['שירתו אחרים מתוך מלאות', 'עסקו בריפוי עצמי ואחרים', 'חזקו גבולות תוך שמירת חמלה'] },
+}
+
+const JOURNEY_LP: Record<number, string[]> = {
+  1:  ['פיתוח מנהיגות אותנטית מתוך ערכים', 'השלמה עם הצורך לעמוד לבד לפעמים', 'יצירת מסלול ייחודי שלא תלוי בהסכמת אחרים'],
+  2:  ['פיתוח גבולות תוך שמירה על חיבור', 'ללמוד לקבל עזרה כמו שנותנים אותה', 'בניית יחסים מבוססי שוויון'],
+  3:  ['מציאת פלטפורמה לביטוי מתמיד', 'שחרור שפיטה עצמית שמעצרת יצירה', 'שילוב עומק עם הביטוי הקליל'],
+  4:  ['בנייה עקבית גם בקצב איטי', 'יצירת ביטחון פנימי שלא תלוי בנסיבות', 'ללמוד לזרום עם שינוי'],
+  5:  ['הגדרת מסגרת חיים שתתמוך בחופש', 'כיבוד התחייבויות שבחרתם ביודעין', 'אינטגרציה של חופש ואחריות'],
+  6:  ['יצירת מרחב לעצמכם לא רק לאחרים', 'שמירה על איזון בין תת לקחת', 'ריפוי הקשר עם עצמכם'],
+  7:  ['שיתוף תובנות עם העולם', 'בניית גשר בין עולם פנימי לחיצוני', 'אמינות לאינטואיציה גם ללא הוכחה'],
+  8:  ['שימוש בכוח לטובת אחרים', 'שחרור הצורך בשליטה', 'פיתוח ריכוך ואמפתיה לצד הכוח'],
+  9:  ['שחרור הצורך לשמור על כל דבר', 'עידוד אחרים ללא ציפיות', 'חיים מתוך שפע ולא חסר'],
+  11: ['שמירה על עצמכם כשנותנים', 'לגיטימציה לצורכי עצמכם', 'עיגון בארציות תוך שמירת הרוח'],
+  22: ['פיתוח שיתוף פעולה', 'שחרור שלמות מוגזמת', 'גישה לחזון הגדול מהאדמה'],
+  33: ['פיתוח גבולות בריאים', 'קבלת תשומת לב וחיבה', 'שחרור תחושת חובה לרפא הכל'],
+}
+
+// ─── Screen-only: Extended analysis sections ──────────────────────────────────
+function ExtendedAnalysis({ profile, patterns }: { profile: NumerologyProfile; patterns: PatternScore[] }) {
+  const coreN   = extractFinal(profile.name.fullNameReduced)
+  const lpN     = profile.date.lifePath
+  const pyN     = profile.personalYear.before
+  const spiritN = extractFinal(profile.name.vowelsReduced)
+  const col     = pal(coreN).ink
+
+  const strengths = [
+    ...(CORE_STRENGTHS[coreN] ?? []),
+    ...(lpN !== coreN && meaning(lpN).keywords[0] ? [meaning(lpN).keywords[0]] : []),
+  ].slice(0, 5)
+
+  const emotional  = SOUL_EMOTIONAL[spiritN] ?? SOUL_EMOTIONAL[coreN] ?? { title:'', insight:'', shadow:'' }
+  const envMatch   = ENV_MATCH[lpN] ?? ENV_MATCH[1]!
+  const yearGuide  = YEAR_AHEAD[pyN] ?? YEAR_AHEAD[1]!
+  const jFocus     = JOURNEY_LP[lpN] ?? []
+  const topPat     = [...patterns].sort((a, b) => b.score - a.score).slice(0, 3)
+
+  return (
+    <div style={{ marginTop:20 }}>
+      <div style={{ height:1, marginBottom:16,
+        background:`linear-gradient(to right,transparent,${col}35,transparent)` }} />
+      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+
+        {/* חוזקות מרכזיות */}
+        <Card>
+          <SectionLabel>חוזקות מרכזיות</SectionLabel>
+          <div style={{ display:'flex', flexWrap:'wrap', gap:8 }}>
+            {strengths.map((s, i) => (
+              <span key={i} style={{
+                padding:'4px 13px',
+                background:`${col}0f`,
+                border:`1px solid ${col}28`,
+                borderRadius:20,
+                fontSize:11.5,
+                color:T2,
+                fontWeight:600,
+              }}>{s}</span>
+            ))}
+          </div>
+        </Card>
+
+        {/* עולם רגשי — דפוסים פנימים */}
+        <Card>
+          <SectionLabel>עולם רגשי — דפוסים פנימים</SectionLabel>
+          <p style={{ fontSize:12, fontWeight:700, color:pal(spiritN).ink, marginBottom:6 }}>
+            {emotional.title}
+          </p>
+          <p style={{ fontSize:11.5, color:T2, lineHeight:1.65, marginBottom:8 }}>
+            {emotional.insight}
+          </p>
+          {emotional.shadow && (
+            <p style={{ fontSize:10.5, color:T3, fontStyle:'italic',
+              borderTop:'1px solid rgba(165,130,80,0.12)', paddingTop:7 }}>
+              <span style={{ fontWeight:700, fontStyle:'normal', color:T3 }}>נקודת עבודה: </span>
+              {emotional.shadow}
+            </p>
+          )}
+        </Card>
+
+        {/* התאמה וסביבה מיטבית */}
+        <Card>
+          <SectionLabel>התאמה וסביבה מיטבית</SectionLabel>
+          <p style={{ fontSize:12, fontWeight:700, color:pal(lpN).ink, marginBottom:8 }}>
+            {envMatch.title}
+          </p>
+          <div style={{ display:'flex', flexDirection:'column', gap:5 }}>
+            {envMatch.envs.map((e, i) => (
+              <div key={i} style={{ display:'flex', alignItems:'center', gap:8 }}>
+                <span style={{ color:pal(lpN).ink, fontSize:13, lineHeight:1 }}>✦</span>
+                <p style={{ fontSize:11.5, color:T2 }}>{e}</p>
+              </div>
+            ))}
+            <p style={{ fontSize:10.5, color:T3, fontStyle:'italic',
+              marginTop:6, borderTop:'1px solid rgba(165,130,80,0.12)', paddingTop:7 }}>
+              <span style={{ fontWeight:700, fontStyle:'normal' }}>כדאי להימנע: </span>
+              {envMatch.avoid}
+            </p>
+          </div>
+        </Card>
+
+        {/* הכוונה לשנה קרובה */}
+        <Card accent={col}>
+          <SectionLabel color={col}>הכוונה לשנה קרובה</SectionLabel>
+          <p style={{ fontSize:12, fontWeight:700, color:col, marginBottom:8 }}>
+            {yearGuide.theme}
+          </p>
+          <div style={{ display:'flex', flexDirection:'column', gap:7 }}>
+            {yearGuide.actions.map((a, i) => (
+              <div key={i} style={{ display:'flex', alignItems:'flex-start', gap:8 }}>
+                <span style={{ color:col, fontWeight:700, fontSize:11.5, minWidth:14, lineHeight:1.5 }}>
+                  {i + 1}.
+                </span>
+                <p style={{ fontSize:11.5, color:T2, lineHeight:1.5 }}>{a}</p>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        {/* מיקוד להמשך הדרך */}
+        <Card>
+          <SectionLabel>מיקוד להמשך הדרך</SectionLabel>
+          <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
+            {jFocus.map((f, i) => (
+              <div key={i} style={{
+                padding:'8px 12px',
+                background:`${col}08`,
+                borderRadius:8,
+                borderRight:`3px solid ${col}38`,
+              }}>
+                <p style={{ fontSize:11.5, color:T2, lineHeight:1.55 }}>{f}</p>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        {/* דפוסים מרכזיים */}
+        <Card>
+          <SectionLabel>דפוסים מרכזיים</SectionLabel>
+          <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+            {topPat.map(pt => (
+              <div key={pt.id} style={{ display:'flex', gap:10, alignItems:'center' }}>
+                <div style={{
+                  width:36, height:36, borderRadius:9,
+                  background:`${pt.color}14`,
+                  border:`1px solid ${pt.color}28`,
+                  display:'flex', alignItems:'center', justifyContent:'center',
+                  flexShrink:0,
+                }}>
+                  <span style={{ fontSize:16, color:pt.color }}>{PATTERN_ICONS[pt.id] ?? '·'}</span>
+                </div>
+                <div style={{ flex:1 }}>
+                  <p style={{ fontSize:12, fontWeight:700, color:pt.color, marginBottom:2 }}>{pt.label}</p>
+                  <p style={{ fontSize:10.5, color:T3, lineHeight:1.4 }}>{pt.description}</p>
+                </div>
+                <span style={{ fontSize:11, fontWeight:700, color:pt.color, opacity:0.65 }}>
+                  {pt.score}/10
+                </span>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+      </div>
+    </div>
+  )
+}
+
 // ─── Props ────────────────────────────────────────────────────────────────────
 interface Props {
   name: string; day: number; month: number; year: number
@@ -630,7 +874,7 @@ export default function Dashboard({ name, profile, onReset, narrative }: Props) 
           </div>
 
           {/* Center: Mandala */}
-          <div style={{ display:'flex', flexDirection:'column', alignItems:'center' }}>
+          <div className="mandala-wrap" style={{ display:'flex', flexDirection:'column', alignItems:'center' }}>
             <MandalNetwork profile={profile} em={em} />
             {/* Core interpretation below mandala */}
             <div style={{ textAlign:'center', marginTop:8, padding:'0 20px' }}>
@@ -663,6 +907,7 @@ export default function Dashboard({ name, profile, onReset, narrative }: Props) 
         <div className="screen-only">
           <PatternCards patterns={patterns} />
           <EnergyConnections profile={profile} patterns={patterns} />
+          <ExtendedAnalysis profile={profile} patterns={patterns} />
         </div>
 
         {/* Footer */}
