@@ -38,15 +38,32 @@ function lifeExpr(n: number, gender: Gender): string {
   return gender === 'female' ? (LIFE_EXPRESSION_F[n] ?? '') : (LIFE_EXPRESSION[n] ?? '')
 }
 
-// Applies feminine imperative forms to advice/shadow texts
+// Applies feminine forms to any Hebrew text addressing or describing the person
 function genderize(text: string, gender: Gender): string {
   if (gender === 'male') return text
   return text
+    // Imperative forms (singular masc → sing fem)
     .replace(/\bשמור\b/g, 'שמרי').replace(/\bלמד\b/g, 'למדי')
     .replace(/\bתרגל\b/g, 'תרגלי').replace(/\bזכור\b/g, 'זכרי')
     .replace(/\bהכר\b/g, 'הכירי').replace(/\bתן\b/g, 'תני')
     .replace(/\bסמוך\b/g, 'סמכי').replace(/\bהאמן\b/g, 'האמיני')
     .replace(/\bקח\b/g, 'קחי').replace(/\bבטא\b/g, 'בטאי')
+    .replace(/\bהרגש\b/g, 'הרגישי').replace(/\bהישאר\b/g, 'הישארי')
+    // Pronouns — no \b before because "שאתה" must also change
+    .replace(/אתה\b/g, 'את')
+    // Present-tense verbs (masc → fem)
+    .replace(/\bפוגש\b/g, 'פוגשת')
+    .replace(/\bמגשים\b/g, 'מגשימה')
+    .replace(/\bמוצא\b/g, 'מוצאת')
+    .replace(/\bתמצא\b/g, 'תמצאי')
+    .replace(/\bיוצר\b/g, 'יוצרת')
+    .replace(/\bמביע\b/g, 'מביעה')
+    .replace(/\bנותן\b/g, 'נותנת')
+    .replace(/\bמבקש\b/g, 'מבקשת')
+    .replace(/\bמחפש\b/g, 'מחפשת')
+    .replace(/\bמרגיש\b/g, 'מרגישה')
+    // Plural → singular fem
+    .replace(/\bשבחרתם\b/g, 'שבחרת')
 }
 
 // ─── Interpretive layer (UI only) ─────────────────────────────────────────────
@@ -559,7 +576,7 @@ function PatternCards({ patterns }: { patterns: PatternScore[] }) {
 }
 
 // ─── Screen-only: Energy connections ─────────────────────────────────────────
-function EnergyConnections({ profile, patterns }: { profile: NumerologyProfile; patterns: PatternScore[] }) {
+function EnergyConnections({ profile, patterns, gender }: { profile: NumerologyProfile; patterns: PatternScore[]; gender: Gender }) {
   const col  = pal(extractFinal(profile.name.fullNameReduced)).ink
   const m    = (n: number) => meaning(n)
   const core   = extractFinal(profile.name.fullNameReduced)
@@ -580,7 +597,7 @@ function EnergyConnections({ profile, patterns }: { profile: NumerologyProfile; 
       ? `הרוח ותדר הזהות זהים — מה שמרגישים ומה שמוצגים הם אחד.`
       : `הרוח (${spirit}, ${m(spirit).keywords[0]}) שונה מהזהות (${core}) — ממד פנימי עמוק.`,
     ...(top && top.score >= 5 ? [`${top.label} (${top.score}/10) — ${top.description}.`] : []),
-  ].slice(0, 5)
+  ].slice(0, 5).map(s => genderize(s, gender))
 
   return (
     <div style={{ marginTop:14 }}>
@@ -694,7 +711,11 @@ function ExtendedAnalysis({ profile, patterns, gender }: { profile: NumerologyPr
 
   const emotional  = (() => {
     const e = SOUL_EMOTIONAL[spiritN] ?? SOUL_EMOTIONAL[coreN] ?? { title:'', insight:'', shadow:'' }
-    return { ...e, shadow: genderize(e.shadow, gender) }
+    return {
+      ...e,
+      insight: genderize(e.insight, gender),
+      shadow:  genderize(e.shadow, gender),
+    }
   })()
   const envMatch   = ENV_MATCH[lpN] ?? ENV_MATCH[1]!
   const yearGuide  = YEAR_AHEAD[pyN] ?? YEAR_AHEAD[1]!
@@ -845,7 +866,11 @@ function PrintAnalysisPage({ profile, patterns, name, hasNarrative, gender }: {
     ...(lpN !== coreN && meaning(lpN).keywords[0] ? [meaning(lpN).keywords[0]] : [])].slice(0, 5)
   const emotional = (() => {
     const e = SOUL_EMOTIONAL[spiritN] ?? SOUL_EMOTIONAL[coreN] ?? { title:'', insight:'', shadow:'' }
-    return { ...e, shadow: genderize(e.shadow, gender) }
+    return {
+      ...e,
+      insight: genderize(e.insight, gender),
+      shadow:  genderize(e.shadow, gender),
+    }
   })()
   const envMatch  = ENV_MATCH[lpN] ?? ENV_MATCH[1]!
   const yearGuide = YEAR_AHEAD[pyN] ?? YEAR_AHEAD[1]!
@@ -1116,7 +1141,7 @@ export default function Dashboard({ name, gender, profile, onReset, narrative }:
         {/* ── Screen-only sections ── */}
         <div className="screen-only">
           <PatternCards patterns={patterns} />
-          <EnergyConnections profile={profile} patterns={patterns} />
+          <EnergyConnections profile={profile} patterns={patterns} gender={gender} />
           <ExtendedAnalysis profile={profile} patterns={patterns} gender={gender} />
         </div>
 
