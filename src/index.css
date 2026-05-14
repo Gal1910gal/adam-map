@@ -58,8 +58,9 @@ body::before {
 
 #root { position: relative; z-index: 1; }
 
-/* ── Narrative page: hidden on screen — shown in print only ─────────────── */
+/* ── Analysis + Narrative pages: hidden on screen — shown in print only ─── */
 .page-narrative { display: none; }
+.page-analysis  { display: none; }
 
 /* ── Print styles ───────────────────────────────────────────────────── */
 @media print {
@@ -110,8 +111,19 @@ body::before {
     break-after: avoid !important;
   }
 
-  /* Narrative page: restore from display:none */
+  /* Analysis + Narrative pages: restore from display:none */
+  .page-analysis  { display: block !important; }
   .page-narrative { display: block !important; }
+
+  /* Analysis page breaks to narrative when narrative exists */
+  .page-analysis.has-next-page {
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+  .page-analysis:not(.has-next-page) {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
 
   /* Hide screen-only UI */
   .screen-only, .no-print, nav, button, .tabs { display: none !important; }

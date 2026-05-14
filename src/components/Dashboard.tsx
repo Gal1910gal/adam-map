@@ -801,6 +801,158 @@ function ExtendedAnalysis({ profile, patterns }: { profile: NumerologyProfile; p
   )
 }
 
+// ─── Print page 2: Analysis ───────────────────────────────────────────────────
+function PrintAnalysisPage({ profile, patterns, name, hasNarrative }: {
+  profile: NumerologyProfile; patterns: PatternScore[]; name: string; hasNarrative: boolean
+}) {
+  const coreN   = extractFinal(profile.name.fullNameReduced)
+  const lpN     = profile.date.lifePath
+  const pyN     = profile.personalYear.before
+  const spiritN = extractFinal(profile.name.vowelsReduced)
+  const col     = pal(coreN).ink
+
+  const strengths = [...(CORE_STRENGTHS[coreN] ?? []),
+    ...(lpN !== coreN && meaning(lpN).keywords[0] ? [meaning(lpN).keywords[0]] : [])].slice(0, 5)
+  const emotional = SOUL_EMOTIONAL[spiritN] ?? SOUL_EMOTIONAL[coreN] ?? { title:'', insight:'', shadow:'' }
+  const envMatch  = ENV_MATCH[lpN] ?? ENV_MATCH[1]!
+  const yearGuide = YEAR_AHEAD[pyN] ?? YEAR_AHEAD[1]!
+  const jFocus    = JOURNEY_LP[lpN] ?? []
+  const topPat    = [...patterns].sort((a, b) => b.score - a.score).slice(0, 3)
+
+  const cardStyle: React.CSSProperties = {
+    padding: '10px 12px',
+    background: CARD_BG,
+    border: `1px solid ${CARD_B}`,
+    borderRadius: 10,
+    boxShadow: CARD_S,
+  }
+  const secLabel: React.CSSProperties = {
+    fontSize: 8, fontWeight: 700, letterSpacing: '0.16em',
+    textTransform: 'uppercase', color: T4, marginBottom: 7,
+  }
+
+  return (
+    <div dir="rtl" lang="he"
+      className={`print-page page-analysis${hasNarrative ? ' has-next-page' : ''}`}>
+      <div style={{ padding:'12px 10px 8px', direction:'rtl', height:'100%', boxSizing:'border-box' }}>
+
+        {/* Header */}
+        <div style={{ textAlign:'center', marginBottom:10, paddingBottom:8,
+          borderBottom:`1px solid ${col}22` }}>
+          <p style={{ fontSize:8, letterSpacing:'0.20em', textTransform:'uppercase', color:T4, marginBottom:3 }}>
+            ניתוח מעמיק
+          </p>
+          <h2 style={{ fontSize:20, fontWeight:900, color:T1, letterSpacing:'-0.01em' }}>{name}</h2>
+        </div>
+
+        {/* 2-column grid */}
+        <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
+
+          {/* חוזקות מרכזיות */}
+          <div style={cardStyle}>
+            <p style={secLabel}>חוזקות מרכזיות</p>
+            <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
+              {strengths.map((s, i) => (
+                <span key={i} style={{
+                  padding:'3px 11px', background:`${col}0f`,
+                  border:`1px solid ${col}28`, borderRadius:15,
+                  fontSize:10.5, color:T2, fontWeight:600,
+                }}>{s}</span>
+              ))}
+            </div>
+          </div>
+
+          {/* עולם רגשי */}
+          <div style={cardStyle}>
+            <p style={secLabel}>עולם רגשי — דפוסים פנימים</p>
+            <p style={{ fontSize:11, fontWeight:700, color:pal(spiritN).ink, marginBottom:5 }}>{emotional.title}</p>
+            <p style={{ fontSize:10.5, color:T2, lineHeight:1.55, marginBottom:6 }}>{emotional.insight}</p>
+            {emotional.shadow && (
+              <p style={{ fontSize:9.5, color:T3, fontStyle:'italic',
+                borderTop:`1px solid ${CARD_B}`, paddingTop:5 }}>
+                <span style={{ fontWeight:700, fontStyle:'normal' }}>נקודת עבודה: </span>
+                {emotional.shadow}
+              </p>
+            )}
+          </div>
+
+          {/* סביבה מיטבית */}
+          <div style={cardStyle}>
+            <p style={secLabel}>התאמה וסביבה מיטבית</p>
+            <p style={{ fontSize:11, fontWeight:700, color:pal(lpN).ink, marginBottom:7 }}>{envMatch.title}</p>
+            {envMatch.envs.map((e, i) => (
+              <div key={i} style={{ display:'flex', gap:6, marginBottom:4 }}>
+                <span style={{ color:pal(lpN).ink, fontSize:11, lineHeight:1 }}>✦</span>
+                <p style={{ fontSize:10.5, color:T2 }}>{e}</p>
+              </div>
+            ))}
+            <p style={{ fontSize:9.5, color:T3, fontStyle:'italic',
+              marginTop:5, borderTop:`1px solid ${CARD_B}`, paddingTop:5 }}>
+              <span style={{ fontWeight:700, fontStyle:'normal' }}>כדאי להימנע: </span>
+              {envMatch.avoid}
+            </p>
+          </div>
+
+          {/* הכוונה לשנה */}
+          <div style={{ ...cardStyle, border:`1px solid ${col}28` }}>
+            <p style={secLabel}>הכוונה לשנה קרובה</p>
+            <p style={{ fontSize:11, fontWeight:700, color:col, marginBottom:7 }}>{yearGuide.theme}</p>
+            {yearGuide.actions.map((a, i) => (
+              <div key={i} style={{ display:'flex', gap:6, marginBottom:5 }}>
+                <span style={{ color:col, fontWeight:700, fontSize:10.5, minWidth:14, lineHeight:1.5 }}>{i+1}.</span>
+                <p style={{ fontSize:10.5, color:T2, lineHeight:1.45 }}>{a}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* מיקוד להמשך */}
+          <div style={cardStyle}>
+            <p style={secLabel}>מיקוד להמשך הדרך</p>
+            {jFocus.map((f, i) => (
+              <div key={i} style={{
+                padding:'6px 10px', background:`${col}08`,
+                borderRadius:7, borderRight:`2px solid ${col}35`, marginBottom:6,
+              }}>
+                <p style={{ fontSize:10.5, color:T2, lineHeight:1.45 }}>{f}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* דפוסים מרכזיים */}
+          <div style={cardStyle}>
+            <p style={secLabel}>דפוסים מרכזיים</p>
+            {topPat.map(pt => (
+              <div key={pt.id} style={{ display:'flex', gap:8, alignItems:'center', marginBottom:9 }}>
+                <div style={{
+                  width:30, height:30, borderRadius:7, flexShrink:0,
+                  background:`${pt.color}14`, border:`1px solid ${pt.color}28`,
+                  display:'flex', alignItems:'center', justifyContent:'center',
+                }}>
+                  <span style={{ fontSize:14, color:pt.color }}>{PATTERN_ICONS[pt.id] ?? '·'}</span>
+                </div>
+                <div style={{ flex:1 }}>
+                  <p style={{ fontSize:11, fontWeight:700, color:pt.color, marginBottom:2 }}>{pt.label}</p>
+                  <p style={{ fontSize:9.5, color:T3, lineHeight:1.35 }}>{pt.description}</p>
+                </div>
+                <span style={{ fontSize:10, color:pt.color, opacity:0.70, fontWeight:700 }}>{pt.score}/10</span>
+              </div>
+            ))}
+          </div>
+
+        </div>
+
+        {/* Footer */}
+        <div style={{ marginTop:8, textAlign:'center',
+          borderTop:`1px solid ${col}18`, paddingTop:6 }}>
+          <p style={{ fontSize:7.5, letterSpacing:'0.20em', textTransform:'uppercase', color:T4 }}>
+            מפת האדם הדינמית · ניתוח מעמיק
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ─── Props ────────────────────────────────────────────────────────────────────
 interface Props {
   name: string; day: number; month: number; year: number
@@ -821,7 +973,7 @@ export default function Dashboard({ name, profile, onReset, narrative }: Props) 
     <>
     {/* ── PAGE 1: Map ── */}
     <div dir="rtl" lang="he"
-      className={`print-page page-map${narrative ? ' has-next-page' : ''}`}
+      className="print-page page-map has-next-page"
       style={{ position:'relative', minHeight:'100vh' }}>
 
       {/* Atmospheric glow */}
@@ -946,7 +1098,15 @@ export default function Dashboard({ name, profile, onReset, narrative }: Props) 
       </div>
     </div>
 
-    {/* ── PAGE 2: Narrative ── */}
+    {/* ── PAGE 2: Analysis ── */}
+    <PrintAnalysisPage
+      profile={profile}
+      patterns={patterns}
+      name={name}
+      hasNarrative={!!narrative}
+    />
+
+    {/* ── PAGE 3: Narrative (when AI text generated) ── */}
     {narrative && (
       <div dir="rtl" lang="he" className="print-page page-narrative">
         <div className="narrative-print-content">
