@@ -85,12 +85,12 @@ body::before {
   body * { visibility: hidden !important; }
   .print-page, .print-page * { visibility: visible !important; }
 
-  /* Both pages: exact A4 usable area, clips own overflow */
+  /* Both pages: exact A4 usable area (297mm − 2×8mm margins = 281mm), clips own overflow */
   .print-page {
     position: relative !important;
     width: 194mm !important;
-    height: 297mm !important;
-    max-height: 297mm !important;
+    height: 281mm !important;
+    max-height: 281mm !important;
     overflow: hidden !important;
     box-sizing: border-box !important;
     min-height: 0 !important;
