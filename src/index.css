@@ -70,6 +70,7 @@ body::before {
   html, body {
     width: 194mm !important;   /* usable A4: 210mm − 2×8mm margins */
     height: auto !important;
+    min-height: 0 !important;  /* prevent tall viewport from creating blank page 2 */
     overflow: visible !important;
     margin: 0 !important;
     padding: 0 !important;

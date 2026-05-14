@@ -165,9 +165,10 @@ function MandalNetwork({ profile, em }: {
       </defs>
 
       {/* Outer decorative geometric ring */}
-      <circle cx={CX} cy={CY} r={228} fill="none" stroke={col} strokeOpacity={0.04} strokeWidth={1}/>
-      <circle cx={CX} cy={CY} r={215} fill="none" stroke={col} strokeOpacity={0.07} strokeWidth={0.7} strokeDasharray="3 11"/>
-      <circle cx={CX} cy={CY} r={205} fill="none" stroke={col} strokeOpacity={0.05} strokeWidth={0.5}/>
+      <circle cx={CX} cy={CY} r={228} fill="none" stroke={col} strokeOpacity={0.13} strokeWidth={1.2}/>
+      <circle cx={CX} cy={CY} r={220} fill="none" stroke={col} strokeOpacity={0.08} strokeWidth={0.6} strokeDasharray="2 9"/>
+      <circle cx={CX} cy={CY} r={208} fill="none" stroke={col} strokeOpacity={0.10} strokeWidth={0.8}/>
+      <circle cx={CX} cy={CY} r={196} fill="none" stroke={col} strokeOpacity={0.06} strokeWidth={0.5} strokeDasharray="1 7"/>
 
       {/* Decorative rings */}
       {[185, 150, 105, 65].map(r => (
@@ -863,6 +864,22 @@ export default function Dashboard({ name, profile, onReset, narrative }: Props) 
           <div style={{ marginTop:12,height:1,
             background:`linear-gradient(to right,transparent,${col}40,transparent)` }} />
         </div>
+
+        {/* ── Decorative background ring ── */}
+        <div style={{
+          position:'absolute', top:'50%', left:'50%',
+          transform:'translate(-50%,-50%)',
+          width:600, height:600, borderRadius:'50%',
+          border:`1.5px solid ${col}`,
+          opacity:0.07, pointerEvents:'none', zIndex:0,
+        }}/>
+        <div style={{
+          position:'absolute', top:'50%', left:'50%',
+          transform:'translate(-50%,-50%)',
+          width:560, height:560, borderRadius:'50%',
+          border:`0.8px dashed ${col}`,
+          opacity:0.05, pointerEvents:'none', zIndex:0,
+        }}/>
 
         {/* ── 3-column main layout ── */}
         <div className="map-grid" style={{ display:'grid', gridTemplateColumns:'200px 1fr 200px', gap:14, alignItems:'start' }}>
