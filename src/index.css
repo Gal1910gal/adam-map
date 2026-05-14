@@ -104,6 +104,12 @@ body::before {
     break-after: page !important;
   }
 
+  /* No narrative — prevent blank ghost page */
+  .page-map:not(.has-next-page) {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
   /* Narrative page: restore from display:none */
   .page-narrative { display: block !important; }
 

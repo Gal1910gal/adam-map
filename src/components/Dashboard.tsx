@@ -843,6 +843,29 @@ export default function Dashboard({ name, profile, onReset, narrative }: Props) 
         borderRadius:8,padding:'6px 14px',boxShadow:`0 2px 14px ${col}45`,
       }}>הדפסה / PDF</button>
 
+      {/* Decorative geometric ring — behind all content, relative to .page-map */}
+      <div style={{
+        position:'absolute', top:'42%', left:'50%',
+        transform:'translate(-50%,-50%)',
+        width:640, height:640, borderRadius:'50%',
+        border:`1.5px solid ${col}`,
+        opacity:0.14, pointerEvents:'none', zIndex:0,
+      }}/>
+      <div style={{
+        position:'absolute', top:'42%', left:'50%',
+        transform:'translate(-50%,-50%)',
+        width:595, height:595, borderRadius:'50%',
+        border:`0.8px solid ${col}`,
+        opacity:0.08, pointerEvents:'none', zIndex:0,
+      }}/>
+      <div style={{
+        position:'absolute', top:'42%', left:'50%',
+        transform:'translate(-50%,-50%)',
+        width:670, height:670, borderRadius:'50%',
+        border:`0.5px solid ${col}`,
+        opacity:0.05, pointerEvents:'none', zIndex:0,
+      }}/>
+
       {/* Content */}
       <div className="report-content" style={{
         position:'relative',zIndex:1,
@@ -864,22 +887,6 @@ export default function Dashboard({ name, profile, onReset, narrative }: Props) 
           <div style={{ marginTop:12,height:1,
             background:`linear-gradient(to right,transparent,${col}40,transparent)` }} />
         </div>
-
-        {/* ── Decorative background ring ── */}
-        <div style={{
-          position:'absolute', top:'50%', left:'50%',
-          transform:'translate(-50%,-50%)',
-          width:600, height:600, borderRadius:'50%',
-          border:`1.5px solid ${col}`,
-          opacity:0.07, pointerEvents:'none', zIndex:0,
-        }}/>
-        <div style={{
-          position:'absolute', top:'50%', left:'50%',
-          transform:'translate(-50%,-50%)',
-          width:560, height:560, borderRadius:'50%',
-          border:`0.8px dashed ${col}`,
-          opacity:0.05, pointerEvents:'none', zIndex:0,
-        }}/>
 
         {/* ── 3-column main layout ── */}
         <div className="map-grid" style={{ display:'grid', gridTemplateColumns:'200px 1fr 200px', gap:14, alignItems:'start' }}>
