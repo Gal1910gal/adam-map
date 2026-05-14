@@ -4,6 +4,7 @@ import {
   calcEnergyMap, calcPatterns, calcChakraStrengths, NUM_MEANING,
   type NumerologyProfile, type PatternScore,
 } from '../engine'
+import type { Gender } from './InputForm'
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
 const PAL: Record<number, { ink: string }> = {
@@ -21,6 +22,32 @@ const CARD_S  = '0 2px 16px rgba(130,95,50,0.07)'
 
 function pal(n: number)     { return PAL[n] ?? { ink:'#806040' } }
 function meaning(n: number) { return NUM_MEANING[n] ?? { keywords:[], shadow:'' } }
+
+// ─── Gender-aware expression maps ────────────────────────────────────────────
+const LIFE_EXPRESSION_F: Record<number, string> = {
+  1:'מובילה ויוצרת דרכים מכוחה האישי.', 2:'מחברת בין אנשים מתוך רגישות עמוקה.',
+  3:'מביאה אור ושמחה בדרכים מגוונות.',  4:'בונה יסודות איתנים ואמינה.',
+  5:'מתפתחת דרך שינוי ותנועה מתמדת.',   6:'מטפחת את הסביבה מתוך אהבה.',
+  7:'חוקרת עומק ומחפשת אמת ומשמעות.',   8:'ממנפת כוח לתוצאות מעשיות.',
+  9:'משפיעה דרך חכמה, נדיבות ושחרור.',
+  11:'מרגישה ומשפיעה ברמות שאחרים לא רואים.',
+  22:'בונה חזון ומממשת אותו במציאות.',    33:'מרפאת דרך חמלה ואהבה.',
+}
+
+function lifeExpr(n: number, gender: Gender): string {
+  return gender === 'female' ? (LIFE_EXPRESSION_F[n] ?? '') : (LIFE_EXPRESSION[n] ?? '')
+}
+
+// Applies feminine imperative forms to advice/shadow texts
+function genderize(text: string, gender: Gender): string {
+  if (gender === 'male') return text
+  return text
+    .replace(/\bשמור\b/g, 'שמרי').replace(/\bלמד\b/g, 'למדי')
+    .replace(/\bתרגל\b/g, 'תרגלי').replace(/\bזכור\b/g, 'זכרי')
+    .replace(/\bהכר\b/g, 'הכירי').replace(/\bתן\b/g, 'תני')
+    .replace(/\bסמוך\b/g, 'סמכי').replace(/\bהאמן\b/g, 'האמיני')
+    .replace(/\bקח\b/g, 'קחי').replace(/\bבטא\b/g, 'בטאי')
+}
 
 // ─── Interpretive layer (UI only) ─────────────────────────────────────────────
 const SYMBOLIC_TITLE: Record<number, string> = {
@@ -78,9 +105,9 @@ function peakRanges(lp: number): string[] {
 }
 
 // Personal message (rule-based, not AI)
-function personalMessage(coreN: number, lpN: number): string {
+function personalMessage(coreN: number, lpN: number, gender: Gender): string {
   const c = meaning(coreN), l = meaning(lpN)
-  const expr = LIFE_EXPRESSION[coreN] ?? ''
+  const expr = lifeExpr(coreN, gender)
   return `הכוח שלך הוא ${c.keywords[0]} ו${c.keywords[1] ?? c.keywords[0]}. ${expr} הכיוון המתאים הוא לפעול מתוך ${l.keywords[0]}, ולסמוך על הדרך הפנימית שלך.`
 }
 
@@ -357,7 +384,7 @@ function PersonalYearCard({ profile }: { profile: NumerologyProfile }) {
 }
 
 // ─── Right: Life path card ────────────────────────────────────────────────────
-function LifePathCard({ profile }: { profile: NumerologyProfile }) {
+function LifePathCard({ profile, gender }: { profile: NumerologyProfile; gender: Gender }) {
   const n   = profile.date.lifePath
   const col = pal(n).ink
   const m   = meaning(n)
@@ -382,7 +409,7 @@ function LifePathCard({ profile }: { profile: NumerologyProfile }) {
         </div>
       </div>
       <p style={{ fontSize:11,color:T3,marginTop:10,lineHeight:1.5,fontStyle:'italic' }}>
-        {LIFE_EXPRESSION[n]}
+        {lifeExpr(n, gender)}
       </p>
     </Card>
   )
@@ -417,10 +444,10 @@ function PeaksCard({ profile }: { profile: NumerologyProfile }) {
 }
 
 // ─── Right: Personal message card ────────────────────────────────────────────
-function MessageCard({ profile }: { profile: NumerologyProfile }) {
+function MessageCard({ profile, gender }: { profile: NumerologyProfile; gender: Gender }) {
   const coreN = extractFinal(profile.name.fullNameReduced)
   const col   = pal(coreN).ink
-  const msg   = personalMessage(coreN, profile.date.lifePath)
+  const msg   = personalMessage(coreN, profile.date.lifePath, gender)
   return (
     <Card accent={col}>
       <SectionLabel color={col}>מסר עבורך</SectionLabel>
@@ -653,7 +680,7 @@ const JOURNEY_LP: Record<number, string[]> = {
 }
 
 // ─── Screen-only: Extended analysis sections ──────────────────────────────────
-function ExtendedAnalysis({ profile, patterns }: { profile: NumerologyProfile; patterns: PatternScore[] }) {
+function ExtendedAnalysis({ profile, patterns, gender }: { profile: NumerologyProfile; patterns: PatternScore[]; gender: Gender }) {
   const coreN   = extractFinal(profile.name.fullNameReduced)
   const lpN     = profile.date.lifePath
   const pyN     = profile.personalYear.before
@@ -665,7 +692,10 @@ function ExtendedAnalysis({ profile, patterns }: { profile: NumerologyProfile; p
     ...(lpN !== coreN && meaning(lpN).keywords[0] ? [meaning(lpN).keywords[0]] : []),
   ].slice(0, 5)
 
-  const emotional  = SOUL_EMOTIONAL[spiritN] ?? SOUL_EMOTIONAL[coreN] ?? { title:'', insight:'', shadow:'' }
+  const emotional  = (() => {
+    const e = SOUL_EMOTIONAL[spiritN] ?? SOUL_EMOTIONAL[coreN] ?? { title:'', insight:'', shadow:'' }
+    return { ...e, shadow: genderize(e.shadow, gender) }
+  })()
   const envMatch   = ENV_MATCH[lpN] ?? ENV_MATCH[1]!
   const yearGuide  = YEAR_AHEAD[pyN] ?? YEAR_AHEAD[1]!
   const jFocus     = JOURNEY_LP[lpN] ?? []
@@ -802,8 +832,8 @@ function ExtendedAnalysis({ profile, patterns }: { profile: NumerologyProfile; p
 }
 
 // ─── Print page 2: Analysis ───────────────────────────────────────────────────
-function PrintAnalysisPage({ profile, patterns, name, hasNarrative }: {
-  profile: NumerologyProfile; patterns: PatternScore[]; name: string; hasNarrative: boolean
+function PrintAnalysisPage({ profile, patterns, name, hasNarrative, gender }: {
+  profile: NumerologyProfile; patterns: PatternScore[]; name: string; hasNarrative: boolean; gender: Gender
 }) {
   const coreN   = extractFinal(profile.name.fullNameReduced)
   const lpN     = profile.date.lifePath
@@ -813,7 +843,10 @@ function PrintAnalysisPage({ profile, patterns, name, hasNarrative }: {
 
   const strengths = [...(CORE_STRENGTHS[coreN] ?? []),
     ...(lpN !== coreN && meaning(lpN).keywords[0] ? [meaning(lpN).keywords[0]] : [])].slice(0, 5)
-  const emotional = SOUL_EMOTIONAL[spiritN] ?? SOUL_EMOTIONAL[coreN] ?? { title:'', insight:'', shadow:'' }
+  const emotional = (() => {
+    const e = SOUL_EMOTIONAL[spiritN] ?? SOUL_EMOTIONAL[coreN] ?? { title:'', insight:'', shadow:'' }
+    return { ...e, shadow: genderize(e.shadow, gender) }
+  })()
   const envMatch  = ENV_MATCH[lpN] ?? ENV_MATCH[1]!
   const yearGuide = YEAR_AHEAD[pyN] ?? YEAR_AHEAD[1]!
   const jFocus    = JOURNEY_LP[lpN] ?? []
@@ -956,12 +989,13 @@ function PrintAnalysisPage({ profile, patterns, name, hasNarrative }: {
 // ─── Props ────────────────────────────────────────────────────────────────────
 interface Props {
   name: string; day: number; month: number; year: number
+  gender: Gender
   profile: NumerologyProfile; onReset: () => void
   narrative?: string | null
 }
 
 // ─── Main Dashboard ───────────────────────────────────────────────────────────
-export default function Dashboard({ name, profile, onReset, narrative }: Props) {
+export default function Dashboard({ name, gender, profile, onReset, narrative }: Props) {
   const em       = useMemo(() => calcEnergyMap(profile),       [profile])
   const patterns = useMemo(() => calcPatterns(profile),        [profile])
   const chakraS  = useMemo(() => calcChakraStrengths(profile), [profile])
@@ -1058,7 +1092,7 @@ export default function Dashboard({ name, profile, onReset, narrative }: Props) 
                 {SYMBOLIC_TITLE[coreN]}
               </p>
               <p style={{ fontSize:11,color:T3,marginTop:4,fontStyle:'italic',lineHeight:1.5 }}>
-                {LIFE_EXPRESSION[coreN]}
+                {lifeExpr(coreN, gender)}
               </p>
               <p style={{ fontSize:10,color:T4,marginTop:6 }}>
                 <span style={{ color:T3,fontWeight:600 }}>צל: </span>
@@ -1069,9 +1103,9 @@ export default function Dashboard({ name, profile, onReset, narrative }: Props) 
 
           {/* Right column */}
           <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
-            <LifePathCard profile={profile} />
+            <LifePathCard profile={profile} gender={gender} />
             <PeaksCard profile={profile} />
-            <MessageCard profile={profile} />
+            <MessageCard profile={profile} gender={gender} />
           </div>
 
         </div>
@@ -1083,7 +1117,7 @@ export default function Dashboard({ name, profile, onReset, narrative }: Props) 
         <div className="screen-only">
           <PatternCards patterns={patterns} />
           <EnergyConnections profile={profile} patterns={patterns} />
-          <ExtendedAnalysis profile={profile} patterns={patterns} />
+          <ExtendedAnalysis profile={profile} patterns={patterns} gender={gender} />
         </div>
 
         {/* Footer */}
@@ -1104,6 +1138,7 @@ export default function Dashboard({ name, profile, onReset, narrative }: Props) 
       patterns={patterns}
       name={name}
       hasNarrative={!!narrative}
+      gender={gender}
     />
 
     {/* ── PAGE 3: Narrative (when AI text generated) ── */}

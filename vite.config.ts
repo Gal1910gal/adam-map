@@ -13,6 +13,7 @@ Do not invent missing data.
 Do not mention AI.
 
 Write a flowing personal story in Hebrew RTL.
+The person's gender (מין) is provided in the data — use the correct Hebrew grammatical gender throughout (feminine/masculine verb forms, pronouns, and adjectives).
 Do not use bullet points unless necessary.
 
 Tone:

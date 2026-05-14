@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
-import InputForm from './components/InputForm'
+import InputForm, { type Gender } from './components/InputForm'
 import Dashboard from './components/Dashboard'
 import DestinyMatrixView from './components/DestinyMatrixView'
 import {
@@ -13,6 +13,7 @@ import { calcDestinyMatrix, type DestinyMatrixProfile } from './engine/destinyMa
 interface Entry {
   name: string
   day: number; month: number; year: number
+  gender: Gender
   profile: NumerologyProfile       // Engine 1 — Hebrew gematria
   matrix:  DestinyMatrixProfile    // Engine 2 — Destiny Matrix
 }
@@ -181,6 +182,7 @@ function buildNarrativePayload(entry: Entry, patterns: PatternScore[], chakraS: 
   const { name, profile, matrix } = entry
   return {
     fullName:  name,
+    gender:    entry.gender === 'female' ? 'נקבה' : 'זכר',
     birthDate: { day: profile.date.day, month: profile.date.month, year: profile.date.year },
     gematria: {
       fullName:   profile.name.fullNameReduced,
@@ -413,10 +415,10 @@ export default function App() {
   // Narrative is lifted here so Dashboard (print) and NarrativeSection (screen) share one source
   const [narrative, setNarrative] = useState<string | null>(null)
 
-  const handleSubmit = (name: string, day: number, month: number, year: number) => {
+  const handleSubmit = (name: string, day: number, month: number, year: number, gender: Gender) => {
     const profile = buildProfile(name, day, month, year)
     const matrix  = calcDestinyMatrix(day, month, year)
-    setEntry({ name, day, month, year, profile, matrix })
+    setEntry({ name, day, month, year, gender, profile, matrix })
     setNarrative(null)   // reset narrative for new person
     setTab('energy')
   }
@@ -438,6 +440,7 @@ export default function App() {
             day={entry.day}
             month={entry.month}
             year={entry.year}
+            gender={entry.gender}
             profile={entry.profile}
             onReset={() => setEntry(null)}
             narrative={narrative}
